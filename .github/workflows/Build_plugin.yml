@@ -1,0 +1,163 @@
+name: Build VCV Rack Plugin
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to build
+        required: true
+        default: v2.0.0-beta
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plugin-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  RACK_SDK_VERSION: 2.6.4
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+  RACK_TOOLCHAIN_DIR: /home/build/rack-plugin-toolchain
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+      - name: Validate release version
+        run: |
+          set -euo pipefail
+          version=$(jq -r .version plugin.json)
+          [[ "$RELEASE_TAG" == "v$version" || "$RELEASE_TAG" == "v$version-"* ]]
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]
+
+  build:
+    name: ${{ matrix.platform }}
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: ghcr.io/qno/rack-plugin-toolchain-win-linux
+      options: --user root
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [win-x64, lin-x64]
+    env:
+      PLATFORM: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+      - name: Configure workspace
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Download Rack SDK
+        run: |
+          set -euo pipefail
+          cd "$RACK_TOOLCHAIN_DIR"
+          wget -q -O Rack-SDK.zip "https://vcvrack.com/downloads/Rack-SDK-$RACK_SDK_VERSION-$PLATFORM.zip"
+          unzip -qo Rack-SDK.zip
+          mv Rack-SDK "Rack-SDK-$PLATFORM"
+      - name: Build plugin
+        env:
+          PLUGIN_DIR: ${{ github.workspace }}
+        run: make -C "$RACK_TOOLCHAIN_DIR" "plugin-build-$PLATFORM"
+      - name: Verify package
+        run: |
+          set -euo pipefail
+          packages=("$RACK_TOOLCHAIN_DIR"/plugin-build/*.vcvplugin)
+          test "${#packages[@]}" -eq 1
+          zstd -dc "${packages[0]}" | tar -tf - > "$RUNNER_TEMP/package-files.txt"
+          if grep -Eq '(^|/)(__MACOSX|\.DS_Store|\._[^/]*)(/|$)|(^/|(^|/)\.\.(/|$))' "$RUNNER_TEMP/package-files.txt"; then exit 1; fi
+          grep -qx "TC-Found-Sound/plugin.json" "$RUNNER_TEMP/package-files.txt"
+          grep -qx "TC-Found-Sound/LICENSE" "$RUNNER_TEMP/package-files.txt"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: plugin-${{ matrix.platform }}
+          path: /home/build/rack-plugin-toolchain/plugin-build/*.vcvplugin
+          if-no-files-found: error
+
+  build-mac:
+    name: mac-${{ matrix.platform }}
+    needs: validate
+    runs-on: macos-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [x64, arm64]
+    env:
+      PLATFORM: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+      - name: Download Rack SDK
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/rack-sdk"
+          curl --fail --location --retry 3 "https://vcvrack.com/downloads/Rack-SDK-$RACK_SDK_VERSION-mac-$PLATFORM.zip" -o "$RUNNER_TEMP/Rack-SDK.zip"
+          unzip -qo "$RUNNER_TEMP/Rack-SDK.zip" -d "$RUNNER_TEMP/rack-sdk"
+          echo "RACK_DIR=$RUNNER_TEMP/rack-sdk/Rack-SDK" >> "$GITHUB_ENV"
+          if ! command -v zstd >/dev/null; then brew install zstd; fi
+      - name: Build plugin
+        run: |
+          set -euo pipefail
+          if [[ "$PLATFORM" == x64 ]]; then
+            arch -x86_64 make -j2 dist
+          else
+            make -j2 dist
+          fi
+      - name: Verify package and signature
+        run: |
+          set -euo pipefail
+          packages=(dist/*.vcvplugin)
+          test "${#packages[@]}" -eq 1
+          test "${packages[0]}" = "dist/TC-Found-Sound-$(jq -r .version plugin.json)-mac-$PLATFORM.vcvplugin"
+          zstd -dc "${packages[0]}" | tar -tf - > "$RUNNER_TEMP/package-files.txt"
+          if grep -Eq '(^|/)(__MACOSX|\.DS_Store|\._[^/]*)(/|$)|(^/|(^|/)\.\.(/|$))' "$RUNNER_TEMP/package-files.txt"; then exit 1; fi
+          codesign --verify --strict dist/TC-Found-Sound/plugin.dylib
+          otool -L dist/TC-Found-Sound/plugin.dylib | grep -F /tmp/Rack2/libRack.dylib
+      - uses: actions/upload-artifact@v7
+        with:
+          name: plugin-mac-${{ matrix.platform }}
+          path: dist/*.vcvplugin
+          if-no-files-found: error
+
+  publish:
+    needs: [build, build-mac]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: plugin-*
+          path: packages
+          merge-multiple: true
+      - name: Publish release packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          packages=(packages/*.vcvplugin)
+          test "${#packages[@]}" -eq 4
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "${packages[@]}" --clobber
+          else
+            release_flags=()
+            if [[ "$RELEASE_TAG" == *-* ]]; then release_flags+=(--prerelease); fi
+            gh release create "$RELEASE_TAG" "${packages[@]}" --verify-tag "${release_flags[@]}" \
+              --title "Found Sound $RELEASE_TAG" \
+              --notes 'VCV Rack 2 packages for macOS Intel and Apple Silicon, Windows x64 and Linux x64.'
+          fi
