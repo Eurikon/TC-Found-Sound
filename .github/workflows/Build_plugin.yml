@@ -66,6 +66,7 @@ jobs:
           cd "$RACK_TOOLCHAIN_DIR"
           wget -q -O Rack-SDK.zip "https://vcvrack.com/downloads/Rack-SDK-$RACK_SDK_VERSION-$PLATFORM.zip"
           unzip -qo Rack-SDK.zip
+          rm -rf "Rack-SDK-$PLATFORM"
           mv Rack-SDK "Rack-SDK-$PLATFORM"
       - name: Build plugin
         run: |
