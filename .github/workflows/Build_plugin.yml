@@ -8,7 +8,7 @@ on:
       tag:
         description: Existing release tag to build
         required: true
-        default: v2.0.0-beta
+        default: v2.0.0-beta.1
 
 permissions:
   contents: read
@@ -59,7 +59,9 @@ jobs:
         with:
           ref: ${{ env.RELEASE_TAG }}
       - name: Configure workspace
-        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          command -v python3 || (apt-get update && apt-get install -y python3)
       - name: Download Rack SDK
         run: |
           set -euo pipefail
@@ -72,7 +74,6 @@ jobs:
         run: |
           set -euo pipefail
           export PLUGIN_DIR="$GITHUB_WORKSPACE"
-          export DEP_LOCAL="$GITHUB_WORKSPACE/build/dependencies"
           cd "$RACK_TOOLCHAIN_DIR"
           make "plugin-build-$PLATFORM"
       - name: Verify package
@@ -156,6 +157,8 @@ jobs:
           set -euo pipefail
           packages=(packages/*.vcvplugin)
           test "${#packages[@]}" -eq 4
+          (cd packages && sha256sum *.vcvplugin > SHA256SUMS)
+          packages+=(packages/SHA256SUMS)
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" "${packages[@]}" --clobber
           else

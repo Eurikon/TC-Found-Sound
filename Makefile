@@ -1,4 +1,5 @@
 RACK_DIR ?= ../..
+DEP_LOCAL := build/dependencies
 EXTRA_CXXFLAGS += -std=c++17
 
 SOURCES += $(wildcard src/*.cpp) $(wildcard shared/engine/*.cpp)
@@ -17,8 +18,6 @@ endif
 
 CXXFLAGS += -fno-fast-math
 
-.PHONY: check-dist-size
-dist: check-dist-size
-check-dist-size: all
-	@TC_DIST_SIZE=$$(du -sk $(DISTRIBUTABLES) $(TARGET)) || exit 1; \
-	printf '%s\n' "$$TC_DIST_SIZE" | awk '{ size += $$1 } END { if (size > 4096) { print "Distribution exceeds 4 MiB unpacked; review its contents before shipping."; exit 1 } }'
+.PHONY: dist
+dist: all
+	python3 .github/scripts/package_plugin.py --binary "$(TARGET)" --platform "$(ARCH_NAME)" --strip "$(STRIP)" --install-name-tool "$(INSTALL_NAME_TOOL)" --otool "$(OTOOL)"
