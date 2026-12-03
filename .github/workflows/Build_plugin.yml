@@ -15,7 +15,7 @@ permissions:
 
 concurrency:
   group: plugin-${{ inputs.tag || github.ref_name }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 env:
   RACK_SDK_VERSION: 2.6.4
@@ -71,6 +71,7 @@ jobs:
         run: |
           set -euo pipefail
           export PLUGIN_DIR="$GITHUB_WORKSPACE"
+          export DEP_LOCAL="$GITHUB_WORKSPACE/build/dependencies"
           cd "$RACK_TOOLCHAIN_DIR"
           make "plugin-build-$PLATFORM"
       - name: Verify package
@@ -91,12 +92,16 @@ jobs:
   build-mac:
     name: mac-${{ matrix.platform }}
     needs: validate
-    runs-on: macos-latest
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        platform: [x64, arm64]
+        include:
+          - platform: x64
+            runner: macos-15-intel
+          - platform: arm64
+            runner: macos-15
     env:
       PLATFORM: ${{ matrix.platform }}
     steps:
@@ -114,11 +119,7 @@ jobs:
       - name: Build plugin
         run: |
           set -euo pipefail
-          if [[ "$PLATFORM" == x64 ]]; then
-            arch -x86_64 make -j2 dist
-          else
-            make -j2 dist
-          fi
+          make -j2 dist
       - name: Verify package and signature
         run: |
           set -euo pipefail
