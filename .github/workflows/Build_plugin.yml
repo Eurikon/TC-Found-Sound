@@ -68,9 +68,11 @@ jobs:
           unzip -qo Rack-SDK.zip
           mv Rack-SDK "Rack-SDK-$PLATFORM"
       - name: Build plugin
-        env:
-          PLUGIN_DIR: ${{ github.workspace }}
-        run: make -C "$RACK_TOOLCHAIN_DIR" "plugin-build-$PLATFORM"
+        run: |
+          set -euo pipefail
+          export PLUGIN_DIR="$GITHUB_WORKSPACE"
+          cd "$RACK_TOOLCHAIN_DIR"
+          make "plugin-build-$PLATFORM"
       - name: Verify package
         run: |
           set -euo pipefail
