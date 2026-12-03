@@ -1,0 +1,26 @@
+{
+  "slug": "TC-Found-Sound",
+  "name": "TC Found Sound",
+  "version": "2.0.0",
+  "license": "GPL-3.0-or-later",
+  "brand": "Twisted Cable",
+  "author": "Latif Karoumi",
+  "authorEmail": "",
+  "authorUrl": "",
+  "pluginUrl": "",
+  "manualUrl": "https://eurikon.github.io/TwistedCable/free/tc-found-sound/",
+  "sourceUrl": "",
+  "donateUrl": "",
+  "changelogUrl": "",
+  "modules": [
+    {
+      "slug": "TC-Found-Sound",
+      "name": "TC Found Sound",
+      "description": "Freesound.org sample browser and stereo player with cycle polyphony",
+      "tags": [
+        "Sampler",
+        "External"
+      ]
+    }
+  ]
+}

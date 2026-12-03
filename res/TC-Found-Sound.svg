@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="76.2mm" height="128.693333mm" viewBox="0 0 225 380">
+<defs>
+<linearGradient id="panel" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#2e2e2e"/><stop offset=".12" stop-color="#282828"/><stop offset=".33" stop-color="#222222"/><stop offset="1" stop-color="#1a1a1a"/></linearGradient>
+<linearGradient id="inner" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#1c1c1c"/><stop offset="1" stop-color="#141414"/></linearGradient>
+<linearGradient id="screen" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#192016"/><stop offset="1" stop-color="#0c100c"/></linearGradient>
+<linearGradient id="controls" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#282828"/><stop offset="1" stop-color="#1c1c1c"/></linearGradient>
+<linearGradient id="outputs" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#40372a"/><stop offset="1" stop-color="#27231c"/></linearGradient>
+<linearGradient id="bevel" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#46433a"/><stop offset="1" stop-color="#161614"/></linearGradient>
+</defs>
+<path fill="url(#panel)" stroke="#080909" d="M0 0H225V380H0Z"/>
+<rect x="1.8" y="1.8" width="221.4" height="18.6" fill="#242424"/>
+<rect x="4" y="24" width="217" height="331" rx="4" fill="url(#inner)" stroke="#3a3a3a" stroke-width=".7"/>
+<rect x="6.952756" y="29.905512" width="166.094488" height="159" rx="2.5" fill="url(#screen)" stroke="#635037" stroke-width=".5"/>
+<rect x="7.652756" y="30.605512" width="164.694488" height="157.6" rx="2" fill="none" stroke="#0c100c" stroke-width=".6"/>
+<rect x="6.952756" y="191.858268" width="166.094488" height="116.236220" rx="2" fill="url(#controls)" stroke="#37332d" stroke-width=".5"/>
+<rect x="7.652756" y="192.558268" width="164.694488" height="114.836220" rx="1.5" fill="none" stroke="url(#bevel)" stroke-width=".4"/>
+<rect x="6.952756" y="311.047244" width="166.094488" height="41" rx="2" fill="url(#controls)" stroke="#37332d" stroke-width=".5"/>
+<rect x="7.652756" y="311.747244" width="164.694488" height="39.6" rx="1.5" fill="none" stroke="url(#bevel)" stroke-width=".4"/>
+<rect x="176" y="29.905512" width="42.047244" height="322.141732" rx="2" fill="url(#controls)" stroke="#37332d" stroke-width=".5"/>
+<rect x="176.7" y="30.605512" width="40.647244" height="320.741732" rx="1.5" fill="none" stroke="url(#bevel)" stroke-width=".4"/>
+<rect x="89.335434" y="314" width="80.759054" height="35.094488" rx="2" fill="url(#outputs)" stroke="#625037" stroke-width=".5"/>
+<path d="M14 64.905512H166" stroke="#30382e" stroke-width=".5"/>
+</svg>

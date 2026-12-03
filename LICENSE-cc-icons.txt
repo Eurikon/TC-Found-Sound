@@ -1,0 +1,15 @@
+Creative Commons licence icons
+
+by.svg, nc.svg and zero.svg are based on official Creative Commons
+SVGs downloaded from https://mirrors.creativecommons.org/presskit/icons/
+via https://creativecommons.org/mission/downloads/ on 26-09-2026.
+Their backgrounds are transparent and their symbols and rings use the display's
+muted grey (#99a489). The original symbol and ring geometry is unchanged.
+
+These marks belong to Creative Commons and are used to identify the licence
+of the selected sound. They are governed by the Creative Commons Trademark
+Policy, not this plugin's GPL licence:
+https://creativecommons.org/policies/#trademark
+
+The sound's licence URI is retained in its metadata, shown in the module's
+context menu and included in copied credits. SOURCE opens the sound's page.

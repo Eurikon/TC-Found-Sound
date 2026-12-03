@@ -1,0 +1,49 @@
+name: Publish documentation
+on:
+  push:
+    branches: [main]
+    paths:
+      - CHANGELOG.md
+      - LICENSE
+      - LICENSE-*
+      - docs/TC-Found-Sound*manual.md
+      - docs/img/*.png
+      - res/fonts/Sono/OFL.txt
+      - .github/scripts/build_docs.py
+      - .github/scripts/docs.css
+      - .github/workflows/Documentation.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: documentation-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/configure-pages@v5
+      - run: python -m pip install markdown-it-py==4.2.0
+      - run: python .github/scripts/build_docs.py "$RUNNER_TEMP/tc-found-sound-site"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/tc-found-sound-site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

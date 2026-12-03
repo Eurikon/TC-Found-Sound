@@ -1,0 +1,31 @@
+foonathan/memory 0.7.4
+Source: https://github.com/foonathan/memory
+Revision: 79d054caaa491d9b6ed7cc65a3a84b495578e6c1
+Corresponding source: https://github.com/foonathan/memory/archive/79d054caaa491d9b6ed7cc65a3a84b495578e6c1.tar.gz
+Source archive SHA-256: 055e920b4b0d81461043e9fb7beadd188aafa2fb5613b84a3b0b2911b5bd0477
+Licence: zlib
+Vendored source files are unmodified.
+
+LICENSE
+
+Copyright (C) 2015-2023 Jonathan Müller and foonathan/memory contributors
+
+This software is provided 'as-is', without any express or
+implied warranty. In no event will the authors be held
+liable for any damages arising from the use of this software.
+
+Permission is granted to anyone to use this software for any purpose,
+including commercial applications, and to alter it and redistribute
+it freely, subject to the following restrictions:
+
+1. The origin of this software must not be misrepresented;
+   you must not claim that you wrote the original software.
+   If you use this software in a product, an acknowledgment
+   in the product documentation would be appreciated but
+   is not required.
+
+2. Altered source versions must be plainly marked as such,
+   and must not be misrepresented as being the original software.
+
+3. This notice may not be removed or altered from any
+   source distribution.
