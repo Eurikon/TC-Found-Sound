@@ -1866,7 +1866,7 @@ struct ResultsOverlay : widget::OpaqueWidget {
 
 struct AccountOverlay : widget::OpaqueWidget {
     FoundPanel* panel = nullptr;
-    ui::TextField *key=nullptr,*client=nullptr,*code=nullptr;
+    ui::TextField *key=nullptr,*client=nullptr,*response=nullptr;
     std::string savedClientId;
     void draw(const DrawArgs& args) override {
         const auto& theme = panel->module ? panel->module->palette() : foundThemes[0];
@@ -2148,16 +2148,16 @@ struct TCFoundSoundWidget : ModuleWidget {
         account=new AccountOverlay();account->panel=panel;account->box.pos=mm2px(Vec(4.741333,15.546667));account->box.size=mm2px(Vec(51.477333,56.218667));addChild(account);
         account->client=createWidget<FoundSearch>(mm2px(Vec(2.4,12.869333)));account->client->box.size=mm2px(Vec(47.4,3.386667));account->addChild(account->client);
         account->key=createWidget<FoundSearch>(mm2px(Vec(2.4,20.658667)));account->key->password=true;account->key->box.size=mm2px(Vec(47.4,3.386667));account->addChild(account->key);
-        account->code=createWidget<FoundSearch>(mm2px(Vec(2.4,40.301333)));account->code->password=true;account->code->box.size=mm2px(Vec(47.4,3.386667));account->addChild(account->code);
+        account->response=createWidget<FoundSearch>(mm2px(Vec(2.4,40.301333)));account->response->password=true;account->response->box.size=mm2px(Vec(47.4,3.386667));account->addChild(account->response);
         button(account,Vec(30.146666,1.106667),Vec(10.498667,3.386667),"GET API",[]{system::openBrowser("https://freesound.org/apiv2/apply/");});
-        button(account,Vec(42,1.106667),Vec(8,3.386667),"CLOSE",[this]{panel->accountOpen=false;account->key->setText("");account->code->setText("");});
+        button(account,Vec(42,1.106667),Vec(8,3.386667),"CLOSE",[this]{panel->accountOpen=false;account->key->setText("");account->response->setText("");});
         button(account,Vec(2.4,25.738667),Vec(47.4,3.386667),"SET KEY",[this]{if(found){found->service.setCredentials(account->key->text,account->client->text);account->key->setText("");}})->disabled=[this]{return panel->snapshot->connected&&panel->snapshot->authorized;};
-        auto* authorize = button(account,Vec(2.4,32.512),Vec(47.4,3.386667),"AUTHORISE ORIGINAL DOWNLOADS",[this]{if(found)found->service.authorizationUrl();});
+        auto* authorize = button(account,Vec(2.4,32.512),Vec(47.4,3.386667),"AUTHORISE ORIGINAL DOWNLOADS",[this]{if(found)found->service.beginAuthorization();});
         authorize->disabled=[this]{return panel->snapshot->connected&&panel->snapshot->authorized;};
         authorize->illumination=[this]{return panel->snapshot->connected && !panel->snapshot->authorized ?
             float(.5-.5*std::cos(system::getTime()*6.283185307179586/1.6)) : 0.f;};
-        button(account,Vec(2.4,45.381333),Vec(47.4,3.386667),"FINISH AUTHORISATION",[this]{if(found){found->service.authorize(account->code->text);account->code->setText("");}})->disabled=[this]{return panel->snapshot->connected&&panel->snapshot->authorized;};
-        button(account,Vec(2.4,50.461333),Vec(47.4,3.386667),"REMOVE KEY",[this]{if(found){found->service.forgetCredentials();account->client->setText("");account->key->setText("");account->code->setText("");}});
+        button(account,Vec(2.4,45.381333),Vec(47.4,3.386667),"FINISH AUTHORISATION",[this]{if(found){found->service.authorize(account->response->text);account->response->setText("");}})->disabled=[this]{return panel->snapshot->connected&&panel->snapshot->authorized;};
+        button(account,Vec(2.4,50.461333),Vec(47.4,3.386667),"REMOVE KEY",[this]{if(found){found->service.forgetCredentials();account->client->setText("");account->key->setText("");account->response->setText("");}});
     }
     void appendContextMenu(ui::Menu* menu) override {
         if(!found)return;

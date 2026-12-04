@@ -224,6 +224,7 @@ void Service::run() {
             try { if (!cancelled()) task.run(); failed = false; }
             catch (const std::bad_alloc&) { if (!cancelled()) status("Not enough memory to complete this operation", task.account); }
             catch (const CredentialsChanged& e) {
+                authorization.clear();
                 key.clear(); client.clear(); access.clear(); refresh.clear(); tokenExpires = 0;
                 std::lock_guard<std::mutex> lock(mutex); cachedView.reset();
                 state.connected = state.authorized = false; state.clientId.clear(); state.accountStatus = e.what();
@@ -367,6 +368,7 @@ std::vector<uint8_t> Service::request(const std::string& inputUrl, const std::st
 }
 void Service::setCredentials(std::string apiKey, std::string clientId) {
     submit([this, apiKey, clientId] {
+        authorization.clear();
         if (apiKey.empty() || apiKey.size() > 256 || !std::all_of(apiKey.begin(), apiKey.end(), [](unsigned char c){ return std::isalnum(c); }))
             throw std::runtime_error("Enter the API key from your Freesound application");
         if (clientId.size() > 128 || !std::all_of(clientId.begin(), clientId.end(), [](unsigned char c){ return std::isalnum(c) || c == '-'; }))
@@ -393,25 +395,33 @@ void Service::setCredentials(std::string apiKey, std::string clientId) {
 }
 void Service::forgetCredentials() {
     submit([this] {
+        authorization.clear();
         settings(settingsFile, nullptr, true); key.clear(); client.clear(); access.clear(); refresh.clear(); tokenExpires = 0;
         std::lock_guard<std::mutex> lock(mutex); cachedView.reset(); state.connected = state.authorized = false;
         state.clientId.clear();
         state.accountStatus = state.status = "Credentials removed";
     }, 0, true);
 }
-std::string Service::authorizationUrl() {
+void Service::beginAuthorization() {
     submit([this] {
         if (client.empty() || key.empty()) { status("Set API key and client ID first", true); return; }
-        rack::system::openBrowser("https://freesound.org/apiv2/oauth2/authorize/?client_id=" + escaped(client) + "&response_type=code");
-        status("Finish authorisation in your browser, then paste the code here", true);
+        savedCredentials();
+        auto challenge = authorization.begin(client);
+        rack::system::openBrowser("https://freesound.org/apiv2/oauth2/authorize/?client_id=" + escaped(client) +
+            "&response_type=code&redirect_uri=" + escaped(FreesoundAuth::redirectUri) +
+            "&code_challenge=" + challenge + "&code_challenge_method=S256");
+        status("After authorising, copy the code shown by Freesound and paste it here", true);
     }, 0, true);
-    return "";
 }
-void Service::authorize(const std::string& code) {
-    submit([this, code] {
-        if (key.empty() || client.empty() || code.empty() || code.size() > 512) throw std::runtime_error("Enter client ID, API key and authorisation code");
+void Service::authorize(const std::string& response) {
+    submit([this, response] {
+        if (key.empty() || client.empty()) throw std::runtime_error("Set API key and client ID first");
         std::string saved = savedCredentials();
-        auto data = request("https://freesound.org/apiv2/oauth2/access_token/", "", "client_id=" + escaped(client) + "&client_secret=" + escaped(key) + "&grant_type=authorization_code&code=" + escaped(code));
+        auto grant = authorization.finish(client, response);
+        auto data = request("https://freesound.org/apiv2/oauth2/access_token/", "", "client_id=" + escaped(client) +
+            "&client_secret=" + escaped(key) +
+            "&grant_type=authorization_code&redirect_uri=" + escaped(FreesoundAuth::redirectUri) +
+            "&code=" + escaped(grant.code) + "&code_verifier=" + grant.verifier);
         json_t* json = json_loadb(reinterpret_cast<const char*>(data.data()), data.size(), 0, nullptr);
         if (!json) throw std::runtime_error("Invalid authorisation response");
         std::string token = field(json, "access_token"), renewal = field(json, "refresh_token");

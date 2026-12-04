@@ -49,17 +49,44 @@ is displayed.
 <img src="img/found-api.png" alt="Complete Freesound.org API setup panel with all fields and buttons" width="310">
 
 1. Open **API**, then **GET API** to visit Freesound.org's API registration page.
-2. Obtain your personal API credentials. Enter **CLIENT ID** first and your
+2. Create your personal API credential on that page:
+
+   | Freesound.org field | What to enter |
+   | --- | --- |
+   | Name (required) | `Found Sound` |
+   | Description (required) | `Sample browsing and playback in VCV Rack using Found Sound.` |
+   | URL | Leave empty. |
+   | Callback URL | Leave empty. |
+
+   Read the API terms and accept them if you agree, then submit the form.
+   Freesound.org automatically fills in its default callback when it saves the credential:
+   `https://freesound.org/home/app_permissions/permission_granted/`.
+   You do not need to enter that address manually.
+3. Copy the **Client ID** and **Client secret/API key** from Freesound.org's
+   credentials table. In the module, enter **CLIENT ID** first and your
    **API KEY / CLIENT SECRET** in the second field.
-3. Click **SET KEY**. The next step, **AUTHORISE ORIGINAL DOWNLOADS**, pulses.
-4. Click that button and authorize access in your Freesound.org account.
-5. Paste the returned authorization code into the module and click
+4. Click **SET KEY**. The next step, **AUTHORISE ORIGINAL DOWNLOADS**, pulses.
+5. Click that button and authorize access in your Freesound.org account.
+6. When Freesound.org shows that permission was granted, copy the
+   **authorisation code displayed in the page** with **Cmd+C** on macOS or
+   **Ctrl+C** on Windows/Linux.
+7. Return to the same module, paste the code into **PASTE AUTHORISATION CODE**
+   with **Cmd+V** or **Ctrl+V**, then click
    **FINISH AUTHORISATION**.
+
+Finish within ten minutes, using the same module instance that opened the login.
+The module handles the security verification automatically. If the attempt
+expires or Freesound rejects the code, click
+**AUTHORISE ORIGINAL DOWNLOADS** again to start a fresh attempt.
 
 The API button lights when setup is complete. The completed setup buttons become
 unavailable, leaving **REMOVE KEY** available if you want to disconnect the account.
 
 The Client ID is retained; secret fields are masked or cleared from view.
+
+To replace the credentials saved in the module, click **REMOVE KEY** and repeat
+setup. This removes the module's saved credentials; it does not revoke the API
+credential on Freesound.org.
 
 Credentials are retained in local plugin settings, separately from your patch
 and sample audio. Protect those settings and do not share them.
@@ -839,6 +866,7 @@ Found Sound is a standalone module and does not support expanders.
 | Symptom | Check |
 | --- | --- |
 | Search is unavailable | Complete API setup and check your internet connection. |
+| Authorisation fails | Start again with AUTHORISE ORIGINAL DOWNLOADS and paste the new code displayed by Freesound.org into the same module within ten minutes. |
 | Original assignment fails | Complete original-download authorization and check the displayed error. |
 | Knobs are dimmed | Return to the assigned sound with the back-arrow beside PREVIEW. |
 | Clock playback is too fast or slow | Match pulses per quarter; check source BPM for half/double interpretation. |

@@ -1,5 +1,6 @@
 #pragma once
 #include "SampleStorage.hpp"
+#include "FreesoundAuth.hpp"
 #include <array>
 #include <atomic>
 #include <condition_variable>
@@ -43,6 +44,7 @@ class Service {
     int viewMaxMinutes = 0;
     bool viewExclude = false;
     std::string cache, caFile, settingsFile, key, client, access, refresh;
+    FreesoundAuth authorization;
     std::vector<std::shared_ptr<Sample>> retained;
     int64_t tokenExpires = 0;
     std::atomic<bool> stopping{false};
@@ -86,8 +88,8 @@ public:
     bool takeEdit(SampleEdit& edit);
     void setCredentials(std::string apiKey, std::string clientId);
     void forgetCredentials();
-    std::string authorizationUrl();
-    void authorize(const std::string& code);
+    void beginAuthorization();
+    void authorize(const std::string& response);
     void search(const std::string& query, int filter, int page = 1, int previewDirection = 0);
     bool canReuseSearch(const std::string& query, int filter);
     void navigatePreview(int direction);
