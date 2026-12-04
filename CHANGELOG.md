@@ -10,6 +10,15 @@ release dates.
 
 ## 2.0.0
 
+### 04-12-2026 — Freesound.org authorisation
+
+- Fixed completing authorisation with newly registered Freesound.org API
+  credentials. Copy the code displayed by Freesound.org into the module and
+  click FINISH AUTHORISATION; security verification runs automatically.
+- Updated the connection guide with the tested registration steps: Name and
+  Description are required; URL and Callback URL can remain empty.
+- Updated the API setup illustration to match the module.
+
 ### 02-12-2026 — Playhead modes
 
 - The former REVERSE button now shows and cycles through the playhead modes,
